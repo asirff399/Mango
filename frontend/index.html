@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mango Bazar BD | Chapainawabganj Mango</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mango: '#FFC933',
+            mangoDeep: '#F59E0B',
+            leaf: '#2F9E44'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,'Hind Siliguri',sans-serif;}</style>
+</head>
+<body class="bg-amber-50 text-slate-800">
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-router-dom@6/umd/react-router-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const {
+      BrowserRouter,
+      Routes,
+      Route,
+      Link,
+      useNavigate,
+      useLocation
+    } = ReactRouterDOM;
+
+    const mangoes = [
+      { name: 'Khirsapat (Himsagar)', desc: 'Chapainawabganj signature premium sweetness.', price: 180, min: 3 },
+      { name: 'Langra', desc: 'Authentic deshi aroma, juicy and rich.', price: 150, min: 5 },
+      { name: 'Amrapali', desc: 'Dense sweetness, ideal for families.', price: 190, min: 3 },
+      { name: 'Fazli', desc: 'Big size, great for juice and desserts.', price: 130, min: 8 },
+    ];
+
+    const deliveryCharges = { Dhaka: 80, Chattogram: 120, Rajshahi: 60, Khulna: 100, Sylhet: 130, Others: 150 };
+
+    function api(path, options) {
+      return fetch(`http://127.0.0.1:8000${path}`, options);
+    }
+
+    function Layout({ children }) {
+      return (
+        <div>
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-amber-200">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+              <div className="font-extrabold text-green-700">🥭 Mango Bazar BD</div>
+              <nav className="text-sm flex gap-3">
+                <Link to="/" className="font-semibold">Home</Link>
+                <Link to="/order" className="font-semibold">Order</Link>
+                <Link to="/admin" className="font-semibold">Admin</Link>
+              </nav>
+            </div>
+          </header>
+          {children}
+        </div>
+      );
+    }
+
+    function Home() {
+      const navigate = useNavigate();
+      return (
+        <main>
+          <section className="max-w-6xl mx-auto px-4 py-8 md:py-12 grid md:grid-cols-2 gap-6 items-center">
+            <div>
+              <span className="inline-block text-xs font-bold bg-green-100 text-green-700 px-3 py-1 rounded-full">Fresh • Trustworthy • Farm Direct</span>
+              <h1 className="text-3xl md:text-5xl font-extrabold leading-tight mt-3">Fresh Chapainawabganj Mango – Farm Theke Direct Apnar Bari</h1>
+              <p className="mt-3 text-slate-600">100% pure local <b>Chapainawabganj mango</b>, naturally ripened, chemical-free, cash on delivery available.</p>
+              <p className="mt-2 text-amber-800 font-bold">✅ Highlight: সম্পূর্ণ 100% local Chapainawabganj mango (pure local chapainawang)</p>
+              <button onClick={()=>navigate('/order')} className="mt-5 px-5 py-3 rounded-xl bg-gradient-to-r from-yellow-300 to-amber-500 text-amber-950 font-extrabold shadow">Order Now – 1 Minute Process</button>
+            </div>
+            <div className="rounded-2xl overflow-hidden border-2 border-yellow-200 shadow-xl">
+              <img src="https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=1200&q=80" alt="Chapainawabganj mango" className="w-full h-full object-cover" />
+            </div>
+          </section>
+
+          <section className="max-w-6xl mx-auto px-4 py-6">
+            <h2 className="text-2xl font-extrabold">Why Choose Us</h2>
+            <div className="grid md:grid-cols-3 gap-4 mt-4">
+              <div className="bg-white p-4 rounded-xl border">🚜 Farm Direct Supply</div>
+              <div className="bg-white p-4 rounded-xl border">🌿 Natural Ripening (No harmful chemicals)</div>
+              <div className="bg-white p-4 rounded-xl border">🚚 Fast Delivery All Over Bangladesh</div>
+            </div>
+          </section>
+
+          <section className="max-w-6xl mx-auto px-4 py-6">
+            <h2 className="text-2xl font-extrabold">Mango Variety</h2>
+            <div className="grid md:grid-cols-2 gap-4 mt-4">
+              {mangoes.map(m => (
+                <div key={m.name} className="bg-white border rounded-xl p-4 shadow-sm">
+                  <h3 className="font-bold text-lg">{m.name}</h3>
+                  <p className="text-slate-600">{m.desc}</p>
+                  <p className="font-extrabold text-amber-700 mt-1">৳{m.price} / kg</p>
+                  <p className="text-sm">Minimum order: {m.min}kg</p>
+                  <Link to={`/order?mango=${encodeURIComponent(m.name)}`} className="inline-block mt-3 px-4 py-2 rounded-lg bg-yellow-300 font-bold">Order This</Link>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="max-w-6xl mx-auto px-4 py-6">
+            <h2 className="text-2xl font-extrabold">How It Works</h2>
+            <div className="grid md:grid-cols-4 gap-3 mt-3 text-sm">
+              <div className="bg-white p-3 rounded-xl border">1) Choose mango</div>
+              <div className="bg-white p-3 rounded-xl border">2) Fill your details</div>
+              <div className="bg-white p-3 rounded-xl border">3) We call to confirm</div>
+              <div className="bg-white p-3 rounded-xl border">4) Home delivery + COD</div>
+            </div>
+          </section>
+        </main>
+      );
+    }
+
+    function OrderPage() {
+      const params = new URLSearchParams(useLocation().search);
+      const pre = params.get('mango') || mangoes[0].name;
+      const [msg, setMsg] = React.useState('');
+      const [form, setForm] = React.useState({
+        full_name: '', phone: '', email: '', address: '', mango_type: pre, quantity: 3,
+        district: 'Dhaka', delivery_date: '', special_note: ''
+      });
+
+      const delivery = deliveryCharges[form.district] || 150;
+
+      async function submit(e){
+        e.preventDefault();
+        setMsg('Submitting...');
+        const res = await api('/api/orders/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form)
+        });
+        if (res.ok) setMsg('Thank you! Our team will call you within 24 hours to confirm.');
+        else setMsg('Failed to submit. Please call us directly.');
+      }
+
+      return (
+        <main className="max-w-3xl mx-auto px-4 py-8">
+          <h2 className="text-2xl font-extrabold">Order Form (No Login Required)</h2>
+          <p className="text-green-700 font-semibold mt-1">All mango are from 100% local Chapainawabganj farms.</p>
+          <form onSubmit={submit} className="mt-4 bg-white border rounded-2xl p-4 grid gap-3">
+            <input className="border rounded-lg p-2" placeholder="Full Name" required value={form.full_name} onChange={e=>setForm({...form, full_name:e.target.value})}/>
+            <input className="border rounded-lg p-2" placeholder="Phone Number" pattern="^(\\+?88)?01[3-9]\\d{8}$" required value={form.phone} onChange={e=>setForm({...form, phone:e.target.value})}/>
+            <input className="border rounded-lg p-2" type="email" placeholder="Email (optional)" value={form.email} onChange={e=>setForm({...form, email:e.target.value})}/>
+            <textarea className="border rounded-lg p-2" placeholder="Delivery Address" required value={form.address} onChange={e=>setForm({...form, address:e.target.value})}/>
+            <div className="grid grid-cols-2 gap-3">
+              <select className="border rounded-lg p-2" value={form.mango_type} onChange={e=>setForm({...form, mango_type:e.target.value})}>{mangoes.map(m=><option key={m.name}>{m.name}</option>)}</select>
+              <input className="border rounded-lg p-2" type="number" min="1" value={form.quantity} onChange={e=>setForm({...form, quantity:e.target.value})}/>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <select className="border rounded-lg p-2" value={form.district} onChange={e=>setForm({...form, district:e.target.value})}><option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option><option>Sylhet</option><option>Others</option></select>
+              <input className="border rounded-lg p-2" type="date" required value={form.delivery_date} onChange={e=>setForm({...form, delivery_date:e.target.value})}/>
+            </div>
+            <p className="text-sm text-green-700">Estimated delivery charge: ৳{delivery}</p>
+            <textarea className="border rounded-lg p-2" placeholder="Special Note" value={form.special_note} onChange={e=>setForm({...form, special_note:e.target.value})}/>
+            <button className="px-4 py-3 rounded-xl bg-gradient-to-r from-yellow-300 to-amber-500 font-extrabold">Confirm My Order</button>
+            <p className="font-semibold">{msg}</p>
+          </form>
+        </main>
+      );
+    }
+
+    function AdminPage() {
+      const [orders, setOrders] = React.useState([]);
+      const [date, setDate] = React.useState('');
+      const [stats, setStats] = React.useState({ total_orders: 0, delivered_orders: 0, repeat_customers: 0 });
+
+      async function load() {
+        const q = date ? `?date=${date}` : '';
+        const [o, d] = await Promise.all([api(`/api/orders/${q}`), api('/api/dashboard/')]);
+        if (o.ok) setOrders(await o.json());
+        if (d.ok) setStats(await d.json());
+      }
+      React.useEffect(()=>{load()}, [date]);
+
+      async function markDelivered(id){
+        await api(`/api/orders/${id}/`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status:'delivered'})});
+        load();
+      }
+
+      return (
+        <main className="max-w-6xl mx-auto px-4 py-8">
+          <h2 className="text-2xl font-extrabold">Admin Dashboard</h2>
+          <div className="flex gap-2 mt-3">
+            <input type="date" className="border rounded-lg p-2" value={date} onChange={e=>setDate(e.target.value)} />
+            <button className="px-3 py-2 border rounded-lg" onClick={()=>setDate('')}>Reset</button>
+            <a className="px-3 py-2 border rounded-lg" href="http://127.0.0.1:8000/api/orders/export/csv/">Export CSV</a>
+          </div>
+          <div className="grid md:grid-cols-3 gap-3 mt-4">
+            <div className="bg-white border rounded-xl p-3"><b>{stats.total_orders}</b><div>Total Orders</div></div>
+            <div className="bg-white border rounded-xl p-3"><b>{stats.delivered_orders}</b><div>Delivered</div></div>
+            <div className="bg-white border rounded-xl p-3"><b>{stats.repeat_customers}</b><div>Repeat Customers</div></div>
+          </div>
+          <div className="overflow-auto mt-4 border rounded-xl bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-amber-100"><tr><th className="p-2">Date</th><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Mango</th><th className="p-2">Qty</th><th className="p-2">Status</th><th className="p-2">Action</th></tr></thead>
+              <tbody>
+                {orders.length===0 ? <tr><td colSpan="7" className="p-3">No orders</td></tr> : orders.map(o => (
+                  <tr key={o.id} className="border-t"><td className="p-2">{new Date(o.created_at).toLocaleString()}</td><td className="p-2">{o.full_name}</td><td className="p-2">{o.phone}</td><td className="p-2">{o.mango_type}</td><td className="p-2">{o.quantity}</td><td className="p-2">{o.status}</td><td className="p-2">{o.status==='delivered' ? 'Done' : <button className="px-2 py-1 border rounded" onClick={()=>markDelivered(o.id)}>Mark Delivered</button>}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      );
+    }
+
+    function App() {
+      return (
+        <BrowserRouter>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/order" element={<OrderPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+            </Routes>
+          </Layout>
+        </BrowserRouter>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
